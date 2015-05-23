@@ -1,0 +1,100 @@
+## Welcome to the Laser Object Tracker (LoT) wiki!
+
+Here you can find documentation about the LoT project.
+
+LoT is an embedded system designed to automatically track and point a ball. This system is made of the Raspberry Pi board (model B) and its camera. This camera takes screenshots every 50ms. It uses image processing technics to detect the object position in the 2D space. Based on it, we are able to observe a motion change in terms of position on the next picture. Then, we can activate servomotors to move the camera in the direction of the ball. We align its center in order to match the center of the ball. To prove visually the success and make it funny, we added a laser which points the ball!
+
+This sytem is not a real time system to itself because we can't access to the servomotor position. Actually they have an internal servoing but it not easily accessible. So after sending them a command, we have to wait for a fixed time in order to be sure that they reached the position we want to. In this case, their is no need for a feedback control but, if you get access to the position signals, we recommand to implement it for robustness. 
+
+-----------------------------------
+### How to compute the ball center?
+Here is an example of how we compute the ball center.
+
+```cpp
+//We go across every pixel on the X axis… 
+for( x = 0; x < im_gray.cols; x++) 
+{ //…and on the Y axis  
+  for( y = 0; y < im_gray.rows; y++)  
+  {   //if the pixel is white   
+    if (im_gray.at<uchar>(Point(x,y))==255)
+      {    //We take it for the centroid computation    
+        sum_x += x;    
+        sum_y += y;    
+        nbPixels++;    
+      }   
+   } 
+}  //We compute the center in terms of pixels by doing an average of the sums on X and Y axis. 
+center.x = sum_x / nbPixels; 
+center.y = sum_y / nbPixels;
+```
+
+Now, we get the center of the object a we can see below:
+
+![alt tag] (https://cloud.githubusercontent.com/assets/10380160/7783507/421344c0-0145-11e5-99de-8b400a545f27.png)
+ 
+The problem is the coordinate system which is not well oriented. We have to convert the old pixel system into a new angle system which is centered:
+
+![alt tag] (https://cloud.githubusercontent.com/assets/10380160/7783554/488df5ec-0146-11e5-9e7d-0fa5398b300e.png)
+
+In this case, we can compute the center of the object related to the image center, and the angle shifts on X and Y.
+```cpp
+// computation of the ball center relative to the center of the image (pixels). 
+shift_pixel_x = (center.x -(im_gray.cols/2+1)); 
+shift_pixel_y = ((im_gray.rows-center.y) -(im_gray.rows/2+1));
+
+// conversion (approximation) pixel to degree. 
+// 54 and 41 correspond to the aperture on X and Y of the camera
+ecart_angle_x = (ecart_pixel_x * ((FACTEUR_DECIMAL*54)/ im_gray.cols))/FACTEUR_DECIMAL; 
+ecart_angle_y = (ecart_pixel_y * ((FACTEUR_DECIMAL*41)/ im_gray.rows))/FACTEUR_DECIMAL;
+```
+
+Then we add the actual position value of the servomotors to the angle shift:
+
+```cpp
+relative_angle_x = relative_angle_x + ecart_angle_x; 
+relative_angle_y = relative_angle_y + ecart_angle_y;
+```
+After that, we send these values to the servo command function:
+```cpp
+// We define the stops 
+if ((tmp_relative_angle_x >=-90) and (tmp_relative_angle_x <=90)and (tmp_relative_angle_y <= 30) and (tmp_relative_angle_y >=-90)) 
+{  
+// The first parameter corresponds to the absolute angle value 
+// The second paramter refers to the corrsponding GPIO (X or Y axis of the servo) 
+set_servo_angle(relative_angle_x,17); 
+set_servo_angle(relative_angle_y,18); 
+// Add a temporization to be sure that the servos reached the position we commanded. 
+usleep(150*1000);
+}
+```
+The `set_servo_angle()` function uses les fonctions d’une librairie utilisant le DMA et le générateur hardware PWM du Raspberry Pi, afin de rediriger le signal PWM sur les broches que l’on souhaite. It is described below:
+```cpp
+void set_servo_angle(signed int angle, int gpio)  
+// si gpio = 17 alors commande horizontale, si gpio=18, alors commande verticale. 
+{  
+  if ( gpio ==17)  
+  {    
+    if(first_use_0 == 0)    
+    {    
+      clear_channel_gpio(0, gpio);   
+    }   
+    //fonctionne de -90° à +90°   
+    add_channel_pulse(CHANNEL, gpio, 0, 1850-angle);    
+    first_use_0 = 0;    
+  }  
+  else if (gpio == 18)  
+  {      
+    if(first_use_1 == 0)    
+    {    
+      clear_channel_gpio(0, gpio);   
+    } 
+    //fonctionne de -90° à 30°   
+    add_channel_pulse(CHANNEL, gpio, 0, 1932+angle);   
+    first_use_1 = 0;    
+  }  
+  else
+  {   
+    printf(" valeur du servo non-correct\n");  
+  }
+}
+```
