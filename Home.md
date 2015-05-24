@@ -8,7 +8,7 @@ This sytem is not a real time system to itself because we can't access to the se
 
 -----------------------------------
 ### How to compute the ball center?
-Here is an example of how we compute the ball center.
+Here is an example of how we compute the ball center:
 
 ```cpp
 //We go across every pixel on the X axis… 
@@ -28,7 +28,7 @@ center.x = sum_x / nbPixels;
 center.y = sum_y / nbPixels;
 ```
 
-Now, we get the center of the object a we can see below:
+Now, we get the center of the object as we can see below:
 
 ![alt tag] (https://cloud.githubusercontent.com/assets/10380160/7783507/421344c0-0145-11e5-99de-8b400a545f27.png)
  
