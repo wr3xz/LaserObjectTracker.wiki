@@ -67,10 +67,10 @@ set_servo_angle(relative_angle_y,18);
 usleep(150*1000);
 }
 ```
-The `set_servo_angle()` function uses les fonctions d’une librairie utilisant le DMA et le générateur hardware PWM du Raspberry Pi, afin de rediriger le signal PWM sur les broches que l’on souhaite. It is described below:
+The function `set_servo_angle()` comes from particular functions of a librairy which uses the DMA and the hardware PWM generator of the Raspberry Pi, in order to redirect the PWM signal onto the GPIO we want. It is described below:
 ```cpp
 void set_servo_angle(signed int angle, int gpio)  
-// si gpio = 17 alors commande horizontale, si gpio=18, alors commande verticale. 
+// if gpio = 17 then horizontal command, if gpio=18, then vertical command. 
 {  
   if ( gpio ==17)  
   {    
@@ -78,7 +78,7 @@ void set_servo_angle(signed int angle, int gpio)
     {    
       clear_channel_gpio(0, gpio);   
     }   
-    //fonctionne de -90° à +90°   
+    //works from -90° to +90°   
     add_channel_pulse(CHANNEL, gpio, 0, 1850-angle);    
     first_use_0 = 0;    
   }  
@@ -88,13 +88,13 @@ void set_servo_angle(signed int angle, int gpio)
     {    
       clear_channel_gpio(0, gpio);   
     } 
-    //fonctionne de -90° à 30°   
+    //works from -90° to 30°   
     add_channel_pulse(CHANNEL, gpio, 0, 1932+angle);   
     first_use_1 = 0;    
   }  
   else
   {   
-    printf(" valeur du servo non-correct\n");  
+    printf("Incorrect. Please try another value.\n");  
   }
 }
 ```
