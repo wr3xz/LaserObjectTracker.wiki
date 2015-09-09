@@ -8,7 +8,7 @@ This sytem is not a real time system to itself because we can't access to the se
 
 -----------------------------------
 ### How to compute the ball center?
-Here is an example of how we compute the ball center:
+We decided to use the centroid. Here is an example of how we compute the ball center:
 
 ```cpp
 //We go across every pixel on the X axis… 
@@ -28,16 +28,16 @@ for( x = 0; x < im_gray.cols; x++)
 center.x = sum_x / nbPixels; 
 center.y = sum_y / nbPixels;
 ```
-
+Obviously, this technic is not perfect and only gives us an approximated centroid. It depends on our ability to match the color of the ball with the image processing. The more we get this color, the more we avoid bad detections. But it is sufficient for this application.
 Now, we get the center of the object as we can see below:
 
 ![alt tag] (https://cloud.githubusercontent.com/assets/10380160/7783507/421344c0-0145-11e5-99de-8b400a545f27.png)
  
-The problem is the coordinate system which is not well oriented. We have to convert the old pixel system into a new angle system which is centered:
+The problem is the coordinate system which is not well oriented. We have to convert the old pixel system into a new centered angle system:
 
 ![alt tag] (https://cloud.githubusercontent.com/assets/10380160/7783554/488df5ec-0146-11e5-9e7d-0fa5398b300e.png)
 
-In this case, we can compute the center of the object related to the image center, and the angle shifts on X and Y.
+In this case, we are able to compute the center of the object related to the image center, and the angle shifts on X and Y.
 ```cpp
 // computation of the ball center relative to the center of the image (pixels). 
 shift_pixel_x = (center.x - (im_gray.cols/2+1)); 
