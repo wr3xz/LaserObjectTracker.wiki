@@ -23,7 +23,8 @@ for( x = 0; x < im_gray.cols; x++)
         nbPixels++;    
       }   
    } 
-}  //We compute the center in terms of pixels by doing an average of the sums on X and Y axis. 
+}  //We compute the center in terms of pixels by doing an average 
+   //of the sums on X and Y axis. 
 center.x = sum_x / nbPixels; 
 center.y = sum_y / nbPixels;
 ```
@@ -44,8 +45,8 @@ shift_pixel_y = ((im_gray.rows-center.y) -(im_gray.rows/2+1));
 
 // conversion (approximation) pixel to degree. 
 // 54 and 41 correspond to the aperture on X and Y of the camera
-ecart_angle_x = (ecart_pixel_x * ((FACTEUR_DECIMAL*54)/ im_gray.cols))/FACTEUR_DECIMAL; 
-ecart_angle_y = (ecart_pixel_y * ((FACTEUR_DECIMAL*41)/ im_gray.rows))/FACTEUR_DECIMAL;
+ecart_angle_x = (shift_pixel_x * ((FACTEUR_DECIMAL*54)/ im_gray.cols))/FACTEUR_DECIMAL; 
+ecart_angle_y = (shift_pixel_y * ((FACTEUR_DECIMAL*41)/ im_gray.rows))/FACTEUR_DECIMAL;
 ```
 
 Then we add the actual position value of the servomotors to the angle shift:
@@ -57,7 +58,7 @@ relative_angle_y = relative_angle_y + ecart_angle_y;
 After that, we send these values to the servo command function:
 ```cpp
 // We define the stops 
-if ((tmp_relative_angle_x >=-90) and (tmp_relative_angle_x <=90)and (tmp_relative_angle_y <= 30) and (tmp_relative_angle_y >=-90)) 
+if ((tmp_relative_angle_x >=-90) and (tmp_relative_angle_x <=90) and (tmp_relative_angle_y <= 30) and (tmp_relative_angle_y >=-90)) 
 {  
 // The first parameter corresponds to the absolute angle value 
 // The second paramter refers to the corrsponding GPIO (X or Y axis of the servo) 
