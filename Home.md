@@ -98,3 +98,6 @@ void set_servo_angle(signed int angle, int gpio)
   }
 }
 ```
+This documentation is not complete. If you want to know more about this project, please do not hesitate to leave a comment!
+
+@BTR Team.
