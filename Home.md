@@ -1,6 +1,6 @@
 ## Welcome to the Laser Object Tracker (LoT) wiki!
 
-Here you can find documentation about the LoT project.
+Here you can find the official documentation about the LoT project.
 
 LoT is an embedded system designed to automatically track and point a ball. This system is made of the Raspberry Pi board (model B) and its camera. This camera takes screenshots every 50ms. It uses image processing technics to detect the object position in the 2D space. Based on it, we are able to observe a motion change in terms of position on the next picture. Then, we can activate servomotors to move the camera in the direction of the ball. We align its center in order to match the center of the ball. To prove visually the success and make it funny, we added a laser which points the ball!
 
@@ -40,13 +40,13 @@ The problem is the coordinate system which is not well oriented. We have to conv
 In this case, we can compute the center of the object related to the image center, and the angle shifts on X and Y.
 ```cpp
 // computation of the ball center relative to the center of the image (pixels). 
-shift_pixel_x = (center.x -(im_gray.cols/2+1)); 
-shift_pixel_y = ((im_gray.rows-center.y) -(im_gray.rows/2+1));
+shift_pixel_x = (center.x - (im_gray.cols/2+1)); 
+shift_pixel_y = ((im_gray.rows-center.y) - (im_gray.rows/2+1));
 
 // conversion (approximation) pixel to degree. 
 // 54 and 41 correspond to the aperture on X and Y of the camera
-ecart_angle_x = (shift_pixel_x * ((FACTEUR_DECIMAL*54)/ im_gray.cols))/FACTEUR_DECIMAL; 
-ecart_angle_y = (shift_pixel_y * ((FACTEUR_DECIMAL*41)/ im_gray.rows))/FACTEUR_DECIMAL;
+ecart_angle_x = (shift_pixel_x * ((FACTEUR_DECIMAL*54) / im_gray.cols))/FACTEUR_DECIMAL; 
+ecart_angle_y = (shift_pixel_y * ((FACTEUR_DECIMAL*41) / im_gray.rows))/FACTEUR_DECIMAL;
 ```
 
 Then we add the actual position value of the servomotors to the angle shift:
@@ -58,7 +58,7 @@ relative_angle_y = relative_angle_y + ecart_angle_y;
 After that, we send these values to the servo command function:
 ```cpp
 // We define the stops 
-if ((tmp_relative_angle_x >=-90) and (tmp_relative_angle_x <=90) and (tmp_relative_angle_y <= 30) and (tmp_relative_angle_y >=-90)) 
+if ((tmp_relative_angle_x >= -90) and (tmp_relative_angle_x <= 90) and (tmp_relative_angle_y <= 30) and (tmp_relative_angle_y >= -90)) 
 {  
 // The first parameter corresponds to the absolute angle value 
 // The second paramter refers to the corrsponding GPIO (X or Y axis of the servo) 
@@ -73,7 +73,7 @@ The function `set_servo_angle()` comes from particular functions of a librairy w
 void set_servo_angle(signed int angle, int gpio)  
 // if gpio = 17 then horizontal command, if gpio=18, then vertical command. 
 {  
-  if ( gpio ==17)  
+  if (gpio == 17)  
   {    
     if(first_use_0 == 0)    
     {    
